@@ -283,3 +283,15 @@ USER root
 RUN uv pip install .[duckdb]
 USER superset
 CMD ["/app/docker/entrypoints/docker-ci.sh"]
+
+######################################################################
+# dextrOS image - lean + PostgreSQL driver
+######################################################################
+FROM lean AS dextros
+USER root
+COPY dextros/requirements.txt requirements/dextros.txt
+RUN uv pip install --no-cache --require-hashes --only-binary :all: -r requirements/dextros.txt
+COPY dextros/THIRD_PARTY_NOTICES.md /app/THIRD_PARTY_NOTICES.md
+# The notices point at these licence texts, which come from the base image.
+RUN cd /usr/share/common-licenses && test -f LGPL-3 && test -f GPL-3 && test -f LGPL-2.1 && test -f LGPL-2
+USER superset
